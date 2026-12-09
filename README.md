@@ -1,42 +1,88 @@
-[![Livive](docs/assets/livive-banner.png)](https://www.livive.net/)
+<p align="center">
+  <a href="https://www.livive.net/">
+    <img src="docs/assets/livive-banner.png" alt="Livive — interactive portfolio of games, AI/ML, vision, language, and dev tools" width="100%">
+  </a>
+</p>
 
-# Training vs. Inference — Interactive AI Learning Lab
+# tc-livive-org
 
-> Demystifying "How AI Actually Works" — with zero black boxes.
+An inspectable, zero-dependency browser lab that makes **training vs. inference** concrete: watch a
+model learn from labeled reviews, get compiled to disk, loaded into RAM, and score unseen text —
+with every tally, weight, and probability rendered as plain numbers.
 
-**Live lab:** <https://tc.livive.net/> · **Repo:** <https://github.com/jpeckenpaugh/tc-livive-org>
+[![CI](https://github.com/jpeckenpaugh/tc-livive-org/actions/workflows/ci.yml/badge.svg)](https://github.com/jpeckenpaugh/tc-livive-org/actions/workflows/ci.yml)
+[![Live lab](https://img.shields.io/badge/demo-tc.livive.net-blue.svg)](https://tc.livive.net/)
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?logo=javascript&logoColor=black)
-![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)
-![Hosting](https://img.shields.io/badge/hosting-GitHub%20Pages-222?logo=github)
+**▶ [Open the lab in your browser](https://tc.livive.net/)** — train on 20 reviews, watch the lookup
+table form, then run a real ONNX model with the page's own dependency-free runtime.
 
-An inspectable, browser-based learning lab that shows **how AI models learn and predict** by walking through the actual hardware abstractions — disk storage vs. RAM, training vs. loading, and read-only inference. Every token tally, lookup, and score is rendered directly in the DOM as plain, human-readable numbers.
+<p align="center">
+  <a href="https://tc.livive.net/">
+    <img src="demos/latest/gallery/01-orientation-architecture.png" alt="tc-livive-org orientation view: the four artifacts and two processes from disk to RAM to inference" width="100%">
+  </a>
+</p>
+<p align="center"><sub><a href="https://tc.livive.net/">Open the interactive lab</a> · <a href="https://www.livive.net/p/tc-livive-org/">Livive project page</a> · <a href="demos/latest/demo.webm">30-second walkthrough</a></sub></p>
 
-## Quickstart
+## What it is
 
-```bash
-# Serve locally on http://localhost:8080
-./run.sh
+- **Hardware-first curriculum.** Four views walk disk vs. RAM, training vs. loading, and read-only
+  inference using a 20-review sentiment dataset — no math notation required.
+- **Numbers, not magic.** Token tallies, vocabulary lookups, weights, biases, and logits are written
+  into the DOM as human-readable values you can inspect mid-run.
+- **A real artifact at the end.** Modules 3–4 hand off to TROT and execute `models/trot.onnx`
+  in-page with a hand-written ONNX reader/executor — no TensorFlow.js, Pyodide, or npm runtime.
+- **Zero dependencies.** Plain HTML, CSS, and ES modules; fully offline after the first load and
+  deployed as static files on GitHub Pages.
+- **Actually tested.** Node unit tests in CI plus a Dockerized Playwright smoke run that drives all
+  four views and regenerates the screenshots and demo recording.
+
+## Quick start
+
+```sh
+./run.sh                          # serves http://localhost:8080
+node --test tests/*.test.mjs      # unit tests (Node 22+)
 ```
 
-Or with Docker:
+Containerized serve and browser smoke test:
 
-```bash
+```sh
 docker compose -f docker/compose.yaml up --build
+./test-runner/run.sh              # Playwright smoke test; --showcase records video
 ```
 
-Run unit tests:
-
-```bash
-node --test tests/
-```
+No install step and no build: `index.html` can also be opened directly.
 
 ## Documentation
 
-- [Architecture, Curriculum & TROT Integration](docs/architecture.md)
-- [Configuration](config/default.json)
+| Doc | Contents |
+| --- | --- |
+| [Architecture & curriculum](docs/architecture.md) | four-module journey, TROT handoff, project structure, testing |
+| [Concept specification](concept_specification.md) | original sentiment-classification lab and Crawl/Walk/Jog ladder |
+| [Reframed design](reframed.md) | the four artifacts/processes and the disk → RAM story |
+| [Spec rev 2](spec_rev_2.md) | 3-phase journey from a 1-neuron model to a multi-task head |
+| [TROT chapter design](jog.md) | how the real Rust MLP and ONNX artifact enter the lab |
+
+## Project layout
+
+```
+index.html          single-page lab: chapters, walkthrough modal
+style.css           dark dashboard theme
+app.js              tokenizer, train/load/infer engine, UI bindings
+onnx.js             dependency-free ONNX reader + executor
+onnx-data.js        generated embedded model bytes, vocab, reference probs
+models/             trot.onnx, trot-vocab.json, trot-ref.json
+demos/latest/       demo.webm, screenshot gallery, thumbnail
+tests/              Node unit tests
+test-runner/        Dockerized Playwright smoke test + showcase recorder
+docker/             static-serve image and compose file
+config/             default server/model paths
+scripts/            build-onnx-data.mjs (regenerates onnx-data.js)
+docs/               architecture doc and Livive banner
+```
+
+## License
+
+No license has been specified for this project yet.
 
 -----
 
